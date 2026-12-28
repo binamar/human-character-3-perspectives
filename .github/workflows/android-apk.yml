@@ -1,0 +1,88 @@
+name: android-apk
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'shots/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Bundle web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          # Immersive full-screen layout (the web UI already handles safe-area insets).
+          sed -i 's|<style name="AppTheme.NoActionBar"[^>]*>|&<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>|' android/app/src/main/res/values/styles.xml
+
+      - name: Build release APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          cd android && ./gradlew assembleRelease --no-daemon -q
+
+      - name: Restore signing keystore
+        id: ks
+        uses: actions/cache@v4
+        with:
+          path: release.jks
+          key: bashar-release-keystore-v1
+
+      - name: Create signing keystore
+        if: steps.ks.outputs.cache-hit != 'true'
+        run: >
+          keytool -genkeypair -keystore release.jks -alias bashar -keyalg RSA -keysize 2048
+          -validity 10000 -storepass bashar-apk -keypass bashar-apk
+          -dname "CN=Bashar, OU=Today, O=binamar, L=Tripoli, C=LY"
+
+      - name: Align and sign APK
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk bashar-aligned.apk
+          "$BT/apksigner" sign --ks release.jks --ks-pass pass:bashar-apk --key-pass pass:bashar-apk --out bashar-human.apk bashar-aligned.apk
+          "$BT/apksigner" verify --verbose bashar-human.apk | head -6
+
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.${{ github.run_number }}
+          name: بشر — APK v1.0.${{ github.run_number }}
+          body: |
+            تطبيق أندرويد لبَشَر (شخصية ثلاثية الأبعاد بمنظور أول وثاني وثالث) — يُبنى تلقائياً من آخر نسخة على `main`.
+
+            - **التثبيت:** نزّل `bashar-human.apk` من هذا الإصدار واسمح بتثبيت التطبيقات من مصدر غير معروف إن طلب أندرويد ذلك.
+            - **الموقع (PWA):** https://binamar.github.io/human-character-3-perspectives/
+            - المفتاح الموقّع عليه تطبيق تجريبي (غير منشور على متجر Play).
+          files: bashar-human.apk
+          generate_release_notes: false

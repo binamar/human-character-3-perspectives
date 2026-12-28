@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b10" />
+    <meta name="description" content="بَشَر — شخصية إنسان ثلاثية الأبعاد كاملة تُرى وتُتحكَّم بها من المنظور الأول والثاني والثالث." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>بَشَر — استوديو المنظورات الثلاثة</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="app" data-mode="1" data-clothes="on" data-auto="off">
+      <canvas id="scene" aria-label="مسرح ثلاثي الأبعاد يعرض شخصية إنسان كاملة"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="mode-flash" id="mode-flash" aria-hidden="true"></div>
+
+      <!-- ============================== Top bar ============================== -->
+      <header class="topbar">
+        <div class="brand" aria-label="بَشَر — استوديو المنظورات الثلاثة">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="22" r="20.5" stroke="currentColor" stroke-opacity=".28" />
+              <path d="M7.5 22c4.2-7.6 24.8-7.6 29 0-4.2 7.6-24.8 7.6-29 0Z" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="22" cy="22" r="4.3" fill="currentColor" />
+              <circle cx="22" cy="22" r="1.5" fill="#0a0e13" />
+              <path d="M11.5 11.5c5.5-4.3 14.5-4.3 20 0M11.5 32.5c5.5 4.3 14.5 4.3 20 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".55" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>بَشَر</strong>
+            <small>استوديو المنظورات الثلاثة</small>
+          </span>
+        </div>
+
+        <div class="top-actions">
+          <span class="fps" id="fps" aria-hidden="true">60</span>
+          <button class="pill-btn" id="btn-panel" type="button" aria-expanded="false" aria-controls="pose-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
+            </svg>
+            <span>تخصيص الشخصية</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ============================ Mode banner ============================ -->
+      <section class="mode-banner" id="mode-banner" aria-live="polite">
+        <div class="mode-glyph" id="mode-glyph" aria-hidden="true"></div>
+        <div class="mode-copy">
+          <span class="eyebrow" id="mode-eyebrow">المنظور الأول</span>
+          <h1 id="mode-title">من عيني الشخصية</h1>
+          <p id="mode-desc">الكاميرا في عيني الشخصية نفسها؛ انظر حولك بحرية والجسد يستدير مع نظرك.</p>
+          <div class="mode-keys" id="mode-keys" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ============================= Pose panel ============================ -->
+      <aside class="pose-panel" id="pose-panel" aria-label="تخصيص الشخصية" aria-hidden="true">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">استوديو الحركة</span>
+            <h2>تخصيص الشخصية</h2>
+          </div>
+          <button class="icon-btn" id="btn-panel-close" type="button" aria-label="إغلاق اللوحة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <p class="panel-sub">اسحب المؤشرات لتعديل الوضعية. تبقى الوضعية نفسها محفوظة في المنظورات الثلاثة. «اليمنى» و«اليسرى» هنا نسبةً إلى الشخصية نفسها.</p>
+
+        <div class="panel-group">
+          <div class="group-head"><span>الذراعان</span><small>رفع وثني</small></div>
+
+          <label class="slider-row" for="pose-armR">
+            <span class="slider-top"><span>رفع الذراع اليمنى</span><output id="val-armR" for="pose-armR">0°</output></span>
+            <input type="range" id="pose-armR" data-pose="armR" min="0" max="125" step="1" value="0" />
+          </label>
+          <label class="slider-row" for="pose-elbowR">
+            <span class="slider-top"><span>ثني المرفق الأيمن</span><output id="val-elbowR" for="pose-elbowR">0°</output></span>
+            <input type="range" id="pose-elbowR" data-pose="elbowR" min="0" max="130" step="1" value="0" />
+          </label>
+          <label class="slider-row" for="pose-armL">
+            <span class="slider-top"><span>رفع الذراع اليسرى</span><output id="val-armL" for="pose-armL">0°</output></span>
+            <input type="range" id="pose-armL" data-pose="armL" min="0" max="125" step="1" value="0" />
+          </label>
+          <label class="slider-row" for="pose-elbowL">
+            <span class="slider-top"><span>ثني المرفق الأيسر</span><output id="val-elbowL" for="pose-elbowL">0°</output></span>
+            <input type="range" id="pose-elbowL" data-pose="elbowL" min="0" max="130" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="panel-group">
+          <div class="group-head"><span>الجذع والرأس</span><small>التفاف</small></div>
+
+          <label class="slider-row" for="pose-torso">
+            <span class="slider-top"><span>التواء الجذع</span><output id="val-torso" for="pose-torso">0°</output></span>
+            <input type="range" id="pose-torso" data-pose="torso" min="-45" max="45" step="1" value="0" />
+          </label>
+          <label class="slider-row" for="pose-head">
+            <span class="slider-top"><span>التفات الرأس</span><output id="val-head" for="pose-head">0°</output></span>
+            <input type="range" id="pose-head" data-pose="head" min="-70" max="70" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="panel-foot">
+          <button class="ghost-btn" id="btn-reset-pose" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4v6h6M4.5 10a8 8 0 1 1 1.8 7.3" />
+            </svg>
+            <span>إعادة ضبط الوضعية</span>
+          </button>
+          <span class="panel-note" id="panel-note">الوضعية تُطبَّق مباشرةً على الهيكل.</span>
+        </div>
+      </aside>
+
+      <!-- ============================ Quick actions ========================== -->
+      <div class="quick-actions" role="group" aria-label="أدوات سريعة">
+        <button class="quick-btn" id="btn-auto" type="button" aria-pressed="false" title="مشي تجريبي حول المنصة">
+          <svg class="ic ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2Z" transform="translate(-2 0)" /></svg>
+          <svg class="ic ic-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.2" /></svg>
+          <span id="auto-label">مشي تجريبي</span>
+        </button>
+        <button class="quick-btn is-on" id="btn-clothes" type="button" aria-pressed="true" title="إظهار أو إخفاء الملابس">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 4.5 3.5 7l1.6 4.3 2.4-.9V20h9V10.4l2.4.9L20.5 7l-5-2.5a3.6 3.6 0 0 1-7 0Z" />
+          </svg>
+          <span id="clothes-label">الملابس</span>
+        </button>
+        <button class="quick-btn" id="btn-reset" type="button" title="إعادة الشخصية إلى مركز المنصة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4v6h6M4.5 10a8 8 0 1 1 1.8 7.3" />
+          </svg>
+          <span>إعادة الضبط</span>
+        </button>
+      </div>
+
+      <!-- =========================== Camera switch =========================== -->
+      <nav class="camera-switch" aria-label="اختيار المنظور" role="group">
+        <button class="cam-btn is-active" type="button" data-mode="1" aria-pressed="true">
+          <span class="cam-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 12S6.2 6 12 6s9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6Z" /><circle cx="12" cy="12" r="2.7" /></svg>
+          </span>
+          <span class="cam-copy">
+            <span class="cam-name">المنظور الأول</span>
+            <span class="cam-sub">من عيني الشخصية</span>
+          </span>
+          <kbd class="cam-key">1</kbd>
+        </button>
+        <button class="cam-btn" type="button" data-mode="2" aria-pressed="false">
+          <span class="cam-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="7.2" r="2.7" /><path d="M3.6 19c.4-3.1 2.3-5.2 5-5.2 1.4 0 2.6.5 3.5 1.3" /><circle cx="16.4" cy="11.2" r="2.3" /><path d="M13 19.4c.3-2.3 1.6-3.8 3.4-3.8 1.9 0 3.2 1.5 3.5 3.8" /></svg>
+          </span>
+          <span class="cam-copy">
+            <span class="cam-name">المنظور الثاني</span>
+            <span class="cam-sub">عين الآخر</span>
+          </span>
+          <kbd class="cam-key">2</kbd>
+        </button>
+        <button class="cam-btn" type="button" data-mode="3" aria-pressed="false">
+          <span class="cam-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="2" /><path d="M12 6.6v5.2m0 0-2.8 5.4M12 11.8l2.8 5.4M7.3 10.4 12 8.2l4.7 2.2" /><path d="M4.2 11.2a8.6 8.6 0 0 0 1.3 7.9M19.8 11.2a8.6 8.6 0 0 1-1.3 7.9" stroke-opacity=".55" /></svg>
+          </span>
+          <span class="cam-copy">
+            <span class="cam-name">المنظور الثالث</span>
+            <span class="cam-sub">عين المراقب</span>
+          </span>
+          <kbd class="cam-key">3</kbd>
+        </button>
+      </nav>
+
+      <!-- ============================ Touch joystick ========================= -->
+      <div class="joystick-wrap" id="joystick-wrap">
+        <div class="joystick" id="joystick" role="group" aria-label="عصا الحركة: forward يمين ويساراً">
+          <svg class="joy-mark up" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7l5-5 5 5" /></svg>
+          <svg class="joy-mark down" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" /></svg>
+          <svg class="joy-mark left" viewBox="0 0 8 12" aria-hidden="true"><path d="M7 1 2 6l5 5" /></svg>
+          <svg class="joy-mark right" viewBox="0 0 8 12" aria-hidden="true"><path d="M1 1l5 5-5 5" /></svg>
+          <div class="joy-knob" id="joy-knob"></div>
+        </div>
+        <span class="joy-caption" id="joy-caption">تحرّك</span>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="loading" id="loading">
+        <span class="loader" aria-hidden="true"></span>
+        <span id="loading-text">جارٍ تجهيز الشخصية…</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

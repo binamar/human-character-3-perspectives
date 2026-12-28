@@ -1,0 +1,9 @@
+{
+  "appId": "com.binamar.bashar",
+  "appName": "بشر",
+  "webDir": "dist",
+  "backgroundColor": "#070b10",
+  "server": {
+    "androidScheme": "https"
+  }
+}
